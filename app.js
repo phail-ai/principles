@@ -86,6 +86,48 @@
     return `${(Math.round(n / 100) * 100).toLocaleString()} runs`;
   }
 
+  function trackUI(control, value) {
+    if (typeof window.plausible !== "function") return;
+    const props = { control: String(control) };
+    if (value != null && value !== "") props.value = String(value);
+    window.plausible("UI", { props });
+  }
+
+  // Forward incoming ?utm_* query parameters to outbound phail.ai links so campaign attribution carries over
+  const incomingUtmEntries = (() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      return Array.from(sp.entries()).filter(([k]) => k.toLowerCase().startsWith("utm_"));
+    } catch (_) {
+      return [];
+    }
+  })();
+
+  function withForwardedUtm(rawUrl) {
+    if (!incomingUtmEntries.length || !rawUrl) return rawUrl;
+    try {
+      const u = new URL(rawUrl, window.location.origin);
+      if (u.hostname === "phail.ai" || u.hostname.endsWith(".phail.ai")) {
+        incomingUtmEntries.forEach(([k, v]) => {
+          if (!u.searchParams.has(k)) u.searchParams.set(k, v);
+        });
+        return u.toString();
+      }
+    } catch (_) {}
+    return rawUrl;
+  }
+
+  document.querySelectorAll('a[href*="phail.ai"]').forEach((a) => {
+    a.href = withForwardedUtm(a.getAttribute("href"));
+  });
+
+  document.querySelectorAll("[data-hero-link]").forEach((a) => {
+    a.addEventListener("click", (ev) => {
+      if (!ev.isTrusted) return;
+      trackUI("GitHub: Hero link", a.dataset.heroLink);
+    });
+  });
+
   // Build Gliding Capsule Run-Count Tabs
   function buildWaveTabs() {
     waveTabsEl.innerHTML = "";
@@ -96,9 +138,12 @@
       btn.setAttribute("role", "tab");
       btn.dataset.wave = String(w.id);
       btn.innerHTML = `<span class="wave-dot" aria-hidden="true"></span><span>${formatRoundedRuns(w.totalRuns)}</span>`;
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (ev) => {
         stopAutoAdvance();
         setWave(w.id);
+        if (ev.isTrusted) {
+          trackUI("GitHub: Wave step", formatRoundedRuns(w.totalRuns));
+        }
       });
       waveTabBtns.push(btn);
       waveTabsEl.appendChild(btn);
@@ -335,6 +380,9 @@
             clearTimeout(hoverTimer);
             hideTaskPopover();
             selectRollout(item.eid);
+            if (ev.isTrusted) {
+              trackUI("GitHub: Matrix cell", `${model.label} | ${task.short || task.instruction.slice(0, 40)}`);
+            }
           });
 
           subBtnByEid.set(item.eid, sub);
@@ -649,8 +697,11 @@
         }
         btn.title = `${m.pass ? "Pass" : "Fail"} (${m.dur.toFixed(1)}s)`;
         btn.innerHTML = `<span class="r-dot ${m.pass ? "pass" : "fail"}"></span><span>#${idx + 1} ${escapeHtml(formatVerdictTab(m, cellRuns.length))}</span>`;
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (ev) => {
           selectRollout(m.eid);
+          if (ev.isTrusted) {
+            trackUI("GitHub: Rollout tab", `${model.label} #${idx + 1}`);
+          }
         });
         cellRolloutsBarEl.appendChild(btn);
       });
@@ -668,21 +719,45 @@
     }
 
     // 5. Update 3D Replay Link
-    replayLinkEl.href = item.replay;
+    replayLinkEl.href = withForwardedUtm(item.replay);
   }
+
+  function onReplayLinkActivate(ev) {
+    if (!ev.isTrusted) return;
+    if (ev.type === "auxclick" && ev.button !== 1) return;
+    const item = rolloutsByEid.get(selectedEid);
+    const model = item ? DATA.models[item.row] : null;
+    if (typeof window.plausible === "function") {
+      window.plausible("Replay opened", {
+        props: {
+          benchmark: "droid",
+          model: model ? model.label : "unknown",
+          from: "GitHub principles"
+        }
+      });
+    }
+  }
+  replayLinkEl.addEventListener("click", onReplayLinkActivate);
+  replayLinkEl.addEventListener("auxclick", onReplayLinkActivate);
 
   videoEl.addEventListener("loadeddata", () => {
     videoEl.classList.remove("is-switching");
   });
 
   // Navigation & Interaction Listeners
-  prevWaveBtn.addEventListener("click", () => {
+  prevWaveBtn.addEventListener("click", (ev) => {
     stopAutoAdvance();
     setWave(currentWave - 1);
+    if (ev.isTrusted) {
+      trackUI("GitHub: Wave step", formatRoundedRuns(DATA.waves[currentWave].totalRuns));
+    }
   });
-  nextWaveBtn.addEventListener("click", () => {
+  nextWaveBtn.addEventListener("click", (ev) => {
     stopAutoAdvance();
     setWave(currentWave + 1);
+    if (ev.isTrusted) {
+      trackUI("GitHub: Wave step", formatRoundedRuns(DATA.waves[currentWave].totalRuns));
+    }
   });
 
   const matrixScrollEl = document.getElementById("matrix-scroll");
@@ -714,7 +789,10 @@
   const copyBtn = document.getElementById("copy-bibtex-btn");
   const bibCode = document.getElementById("bibtex-code");
   if (copyBtn && bibCode) {
-    copyBtn.addEventListener("click", () => {
+    copyBtn.addEventListener("click", (ev) => {
+      if (ev.isTrusted) {
+        trackUI("GitHub: Copy BibTeX", "2612.16633");
+      }
       navigator.clipboard.writeText(bibCode.textContent).then(() => {
         const orig = copyBtn.textContent;
         copyBtn.textContent = "Copied ✓";

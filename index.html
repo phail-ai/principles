@@ -22,6 +22,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+
+  <!-- Plausible Analytics (phail.ai property, tagged under /github/principles + site=phail-ai.github.io) -->
+  <script async src="https://plausible.io/js/pa-lTh-0RDIO1g2i9NwxjLkY.js"></script>
+  <script>
+    window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments); };
+    plausible.init = plausible.init || function (i) { plausible.o = i || {}; };
+    plausible.init({
+      customProperties: { site: "phail-ai.github.io" },
+      transformRequest: function (payload) {
+        try {
+          var u = new URL(payload.u);
+          var cleanPath = u.pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "");
+          u.pathname = "/github" + (cleanPath || "/");
+          payload.u = u.toString();
+        } catch (_) {}
+        return payload;
+      }
+    });
+  </script>
 </head>
 <body>
 
@@ -42,15 +61,15 @@
       </div>
 
       <div class="publication-links">
-        <a class="pill-btn" href="https://arxiv.org/abs/2612.16633" target="_blank" rel="noopener">
+        <a class="pill-btn" href="https://arxiv.org/abs/2612.16633" target="_blank" rel="noopener" data-hero-link="arXiv">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h5v7h7v9H6z"/></svg>
           <span>arXiv</span>
         </a>
-        <a class="pill-btn" href="https://phail.ai/benchmark/droid" target="_blank" rel="noopener">
+        <a class="pill-btn" href="https://phail.ai/benchmark/droid" target="_blank" rel="noopener" data-hero-link="Live Benchmark">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <span>Live Benchmark (phail.ai)</span>
         </a>
-        <a class="pill-btn" href="#bibtex">
+        <a class="pill-btn" href="#bibtex" data-hero-link="BibTeX">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           <span>BibTeX</span>
         </a>
