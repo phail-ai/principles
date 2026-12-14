@@ -157,33 +157,68 @@
     </div>
   </section>
 
-  <!-- Classic Shaded Abstract / Overview Band -->
+  <!-- Classic Shaded Overview + Core Rasch Model Band (High on Page) -->
   <section class="section section-shaded">
     <div class="reading-container">
-      <h2 class="section-title">Overview</h2>
+      <h2 class="section-title">Overview &amp; Core Model</h2>
       <div class="content-prose">
         <p>
-          You cannot reproduce last month&rsquo;s real-robot evaluation conditions—afternoon glare shifts, objects land a centimeter off, and gripper pads wear down—so testing a new policy usually forces an expensive choice: re-run every old model across a fixed task grid, or burn ~75% of lab hours on tied 1v1 arena matches that output shifting Elo scores instead of task completion rates.
+          You cannot reproduce last month&rsquo;s physical evaluation conditions—lighting shifts, objects start slightly off, and gripper pads wear down—so comparing a new policy usually forces an ugly choice: re-run every old model across a fixed task grid, or burn ~75% of lab hours on tied 1v1 arena matches that output shifting Elo scores instead of task completion rates.
         </p>
         <p>
-          <strong>PhAIL</strong> makes physical robot benchmarking <em>appendable and fair</em>. By running 2–5 policies back-to-back in blind randomized order on each prepared tabletop—including at least one already-measured reference policy—our model separates policy skill from task difficulty and day-to-day setup variation. New policies and new tasks lock onto a single calibrated completion-rate scale with honest 95% confidence intervals, without re-running old cells.
+          <strong>PhAIL</strong> makes real-robot evaluation <em>appendable and fair</em>. Operators run 2–5 policies back-to-back in blind randomized order per batch, and a single regularized additive log-odds (Rasch) model separates policy skill from task difficulty and batch conditions:
         </p>
+      </div>
+
+      <div class="formula-card" role="region" aria-label="Additive logistic pass model">
+        <div class="formula-eq">
+          <span class="m-it">P</span>(<span class="m-rm">pass</span>)
+          <span class="m-op">=</span>
+          <span class="m-it">&sigma;</span><span class="m-paren">(</span><span class="m-term t-pol"><span class="m-it">&theta;</span><sub><span class="m-it">p</span></sub></span>
+          <span class="m-op">&minus;</span>
+          <span class="m-term t-tsk"><span class="m-it">b</span><sub><span class="m-it">t</span></sub></span>
+          <span class="m-op">&minus;</span>
+          <span class="m-term t-bat"><span class="m-it">&delta;</span><sub><span class="m-it">m</span></sub></span><span class="m-paren">)</span>
+        </div>
+        <div class="formula-terms">
+          <div class="f-term">
+            <span class="f-sym t-pol"><span class="m-it">&theta;</span><sub><span class="m-it">p</span></sub></span>
+            <span class="f-desc"><strong>Policy capability</strong> of model <span class="m-it">p</span></span>
+          </div>
+          <div class="f-term">
+            <span class="f-sym t-tsk"><span class="m-it">b</span><sub><span class="m-it">t</span></sub></span>
+            <span class="f-desc"><strong>Task difficulty</strong> of task <span class="m-it">t</span></span>
+          </div>
+          <div class="f-term">
+            <span class="f-sym t-bat"><span class="m-it">&delta;</span><sub><span class="m-it">m</span></sub></span>
+            <span class="f-desc"><strong>Batch conditions</strong> shared across batch <span class="m-it">m</span> (lighting, prop placement, gripper pad wear)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-prose">
+        <ul class="findings-list">
+          <li>
+            <strong>No full grid needed:</strong> Once <span class="m-inline">&theta;<sub>p</sub></span> and <span class="m-inline">b<sub>t</sub></span> are estimated, completion rates and 95% CIs are calibrated across the entire tested task catalog while leaving most cells untested (grey).
+          </li>
+          <li>
+            <strong>Fair appending via 1–2 anchors:</strong> Because every policy in batch <span class="m-inline">m</span> experiences the same <span class="m-inline">&delta;<sub>m</sub></span>, co-running 1–2 already-calibrated reference policies anchors today&rsquo;s conditions and isolates <span class="m-inline">&theta;<sub style="font-style:normal;font-family:Inter,sans-serif;font-size:0.65em;">new</sub></span> without re-running historical models.
+          </li>
+          <li>
+            <strong>Ties are not wasted:</strong> Batches where all policies pass or all fail (~75% of pairs discarded by 1v1 Elo arenas) still pin down task difficulty <span class="m-inline">b<sub>t</sub></span>.
+          </li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- Single-Column Method & Active Scheduling Section -->
+  <!-- Single-Column Active Scheduling & Empirical Takeaways Section -->
   <section class="section">
     <div class="reading-container">
-      <h2 class="section-title">Fair Appending &amp; Active Scheduling</h2>
+      <h2 class="section-title">Active Batch Scheduling</h2>
       <div class="content-prose">
         <p>
-          <strong>Anchoring today&rsquo;s tabletop without re-running the grid.</strong>
-          People say you have to test policies head-to-head on the same physical scene to compare them fairly—and they are right: in our 3,800-run log, setup-to-setup variation is over half as large as the skill spread across policies themselves. What you do <em>not</em> need is re-running every historical model. Co-running 1–2 fast, pre-calibrated reference policies on today&rsquo;s tabletop anchors how easy or hard that specific setup turned out to be, while tied setups (all pass or all fail) still sharpen task difficulty rather than being discarded.
-        </p>
-        <p>
-          <strong>Half the lab hours to measure a new policy.</strong>
-          Because reactive policies finish an attempt in under a minute while deliberative zero-shot language models can take several minutes, uniform round-robin scheduling wastes hardware hours. PhAIL selects whichever next task and policy subset reduces completion-rate uncertainty fastest <em>per minute of wall-clock lab time</em>—automatically pairing slow entrants with fast ~1-minute anchors.
+          Physical rollouts and manual resets are expensive, and deliberative zero-shot language models can take several minutes on an attempt that a reactive policy finishes in under a minute. Instead of uniform round-robin, PhAIL schedules whichever next task and policy subset shrinks completion-rate uncertainty fastest <em>per minute of wall-clock lab time</em>—automatically pairing slow entrants with fast ~1-minute anchors.
         </p>
       </div>
 
@@ -203,7 +238,7 @@
       <div class="content-prose">
         <ul class="findings-list">
           <li>
-            <strong>100 sparse runs place a new entrant:</strong> Three zero-shot frontier LLMs joined in the final wave with just 100 rollouts each (leaving 62% of live tasks untested), yet shared-setup anchoring places them directly onto the global completion scale.
+            <strong>100 sparse runs place a new entrant:</strong> Three zero-shot frontier LLMs joined in the final wave with just 100 rollouts each (leaving 62% of live tasks untested), yet batch anchoring places them directly onto the global completion scale.
           </li>
           <li>
             <strong>Multi-step tasks break every autonomous paradigm:</strong> Human teleoperators solve <strong>95.6%</strong> of DROID tasks within 4&thinsp;minutes, and top autonomous systems pass &gt;80% of single-step picks—yet every autonomous paradigm drops to <strong>&le;&thinsp;37%</strong> on multi-step tasks (stacking, open-place-close sequences).

@@ -1005,6 +1005,114 @@ body {
   margin-bottom: 0;
 }
 
+/* Core Rasch Formula Card */
+.formula-card {
+  margin: 22px 0 24px;
+  padding: 22px 24px 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.formula-eq {
+  text-align: center;
+  font-family: "Times New Roman", "STIX Two Math", Georgia, serif;
+  font-size: clamp(1.38rem, 2.4vw, 1.72rem);
+  line-height: 1.35;
+  color: #0f172a;
+  padding-bottom: 16px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #f1f5f9;
+  letter-spacing: 0.01em;
+}
+
+.formula-eq .m-it {
+  font-style: italic;
+}
+
+.formula-eq .m-rm {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-style: normal;
+  font-size: 0.82em;
+  font-weight: 500;
+}
+
+.formula-eq .m-op {
+  margin: 0 0.28em;
+}
+
+.formula-eq .m-paren {
+  font-weight: 400;
+  margin: 0 0.05em;
+}
+
+.formula-eq sub {
+  font-size: 0.65em;
+  vertical-align: -0.22em;
+  margin-left: 0.03em;
+}
+
+.m-term.t-pol,
+.f-sym.t-pol {
+  color: #0369a1;
+}
+
+.m-term.t-tsk,
+.f-sym.t-tsk {
+  color: #b45309;
+}
+
+.m-term.t-bat,
+.f-sym.t-bat {
+  color: #be123c;
+}
+
+.formula-terms {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.f-term {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.94rem;
+  line-height: 1.48;
+  color: #363636;
+}
+
+.f-sym {
+  font-family: "Times New Roman", "STIX Two Math", Georgia, serif;
+  font-size: 1.18rem;
+  font-weight: 600;
+  width: 34px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.f-sym .m-it,
+.f-desc .m-it {
+  font-family: "Times New Roman", "STIX Two Math", Georgia, serif;
+  font-style: italic;
+}
+
+.f-sym sub {
+  font-size: 0.68em;
+}
+
+.m-inline {
+  font-family: "Times New Roman", "STIX Two Math", Georgia, serif;
+  font-style: italic;
+  font-size: 1.06em;
+}
+
+.m-inline sub {
+  font-size: 0.72em;
+}
+
 .academic-figure {
   margin: 28px 0 8px;
 }
