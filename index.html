@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhAIL: Real-Robot Policy Benchmarking from First Principles</title>
+  <meta name="description" content="Append new robot policies and tasks fairly onto historical physical runs without re-running the task grid. Validated across 3,800 Franka FR3 rollouts, 289 DROID tasks, and 13 systems.">
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://phail-ai.github.io/principles/">
+  <meta property="og:title" content="PhAIL: Real-Robot Policy Benchmarking from First Principles">
+  <meta property="og:description" content="Fair, appendable real-robot policy evaluation across 3,800 physical Franka FR3 trials, 289 DROID tasks, and 13 systems.">
+  <meta property="og:image" content="https://phail-ai.github.io/principles/assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PhAIL: Real-Robot Policy Benchmarking from First Principles">
+  <meta name="twitter:description" content="Fair, appendable real-robot policy evaluation across 3,800 physical Franka FR3 trials, 289 DROID tasks, and 13 systems.">
+  <meta name="twitter:image" content="https://phail-ai.github.io/principles/assets/og-card.png">
+
+  <link rel="icon" href="assets/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Classic Academic GitHub Pages Hero -->
+  <header class="hero">
+    <div class="hero-container">
+      <h1 class="publication-title">PhAIL: Real-Robot Policy Benchmarking from First Principles</h1>
+
+      <div class="publication-authors">
+        <span class="author-block">Sergey Arkhangelskiy,</span>
+        <span class="author-block">Dmitry Matov,</span>
+        <span class="author-block">Vladimir Yakunin,</span>
+        <span class="author-block">Alexander Sobol</span>
+      </div>
+
+      <div class="publication-affiliations">
+        <span>Positronic Robotics</span>
+      </div>
+
+      <div class="publication-links">
+        <a class="pill-btn" href="https://arxiv.org/abs/2612.16633" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h5v7h7v9H6z"/></svg>
+          <span>arXiv</span>
+        </a>
+        <a class="pill-btn" href="https://phail.ai/benchmark/droid" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Live Benchmark (phail.ai)</span>
+        </a>
+        <a class="pill-btn" href="#bibtex">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>BibTeX</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Teaser: Interactive Sparse Rollout Matrix + Live Robot Video -->
+  <section class="teaser-section" aria-label="Interactive physical rollout matrix">
+    <div class="wide-container">
+      <div class="explorer-toolbar">
+        <div class="wave-nav">
+          <button type="button" class="nav-circle-btn" id="prev-wave-btn" aria-label="Previous run count" title="Previous wave">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="wave-track" id="wave-track" role="tablist" aria-label="Number of physical runs">
+            <div class="wave-glider" id="wave-glider" aria-hidden="true"></div>
+            <div class="wave-tabs" id="wave-tabs"></div>
+          </div>
+          <button type="button" class="nav-circle-btn" id="next-wave-btn" aria-label="Next run count" title="Next wave">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="explorer-stage">
+        <!-- Left: Sparse Rollout Matrix -->
+        <div class="matrix-card">
+          <div class="matrix-scroll" id="matrix-scroll">
+            <div class="matrix-inner" id="matrix-inner">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+
+          <!-- Floating horizontal popover when hovering/tapping vertical task labels -->
+          <div class="task-popover" id="task-popover" hidden></div>
+        </div>
+
+        <!-- Right (Desktop, bottom-aligned with table) / Bottom (Mobile): Selected Cell Episode Video Player -->
+        <aside class="video-dock" id="video-dock" aria-label="Selected rollout video player">
+          <div class="video-dock-header">
+            <div class="video-title-row">
+              <span class="video-model-name" id="video-model-name">GPT-6.2 Astra</span>
+            </div>
+            <p class="video-task-prompt" id="video-task-prompt">&ldquo;Put the wooden spoon in the drawer&rdquo;</p>
+          </div>
+
+          <!-- Cell Rollouts Switcher -->
+          <div class="cell-rollouts-bar" id="cell-rollouts-bar" aria-label="Rollouts for this model and task"></div>
+
+          <div class="video-frame-wrap">
+            <video
+              id="episode-video"
+              class="episode-video"
+              autoplay
+              muted
+              loop
+              playsinline
+              controls
+              preload="metadata"
+            ></video>
+          </div>
+
+          <div class="video-dock-footer">
+            <a class="replay-link" id="replay-link" href="https://phail.ai" target="_blank" rel="noopener">
+              Open 3D trajectory replay on phail.ai &nearr;
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Minimal 5-item Legend directly below the bottom-aligned table + video row -->
+      <div class="matrix-legend" aria-label="Matrix legend">
+        <span class="legend-item">
+          <span class="lg-box lg-single"><span class="lg-sub lg-pass"></span></span>
+          Pass
+        </span>
+        <span class="legend-item">
+          <span class="lg-box lg-single"><span class="lg-sub lg-fail"></span></span>
+          Fail
+        </span>
+        <span class="legend-item">
+          <span class="lg-box lg-multi">
+            <span class="lg-sub lg-pass"></span>
+            <span class="lg-sub lg-pass"></span>
+            <span class="lg-sub lg-fail"></span>
+          </span>
+          Multiple rollouts
+        </span>
+        <span class="legend-item">
+          <span class="lg-box lg-empty"></span>
+          Not run
+        </span>
+        <span class="legend-item">
+          <span class="lg-ci" aria-hidden="true"></span>
+          95% CI
+        </span>
+      </div>
+
+      <p class="teaser-caption">
+        <strong>3,800 physical Franka FR3 rollouts across 13 systems and 289 DROID tasks</strong> (20 representative live tasks shown above, sorted easiest &rarr; hardest under a 240&thinsp;s cap).
+        Step through the run counts to see new models and tasks appended without re-running historical cells; hover any task for its horizontal prompt &amp; CI, or any rollout box to watch the episode.
+      </p>
+    </div>
+  </section>
+
+  <!-- Classic Shaded Abstract / Overview Band -->
+  <section class="section section-shaded">
+    <div class="reading-container">
+      <h2 class="section-title">Overview</h2>
+      <div class="content-prose">
+        <p>
+          You cannot reproduce last month&rsquo;s real-robot evaluation conditions—afternoon glare shifts, objects land a centimeter off, and gripper pads wear down—so testing a new policy usually forces an expensive choice: re-run every old model across a fixed task grid, or burn ~75% of lab hours on tied 1v1 arena matches that output shifting Elo scores instead of task completion rates.
+        </p>
+        <p>
+          <strong>PhAIL</strong> makes physical robot benchmarking <em>appendable and fair</em>. By running 2–5 policies back-to-back in blind randomized order on each prepared tabletop—including at least one already-measured reference policy—our model separates policy skill from task difficulty and day-to-day setup variation. New policies and new tasks lock onto a single calibrated completion-rate scale with honest 95% confidence intervals, without re-running old cells.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Single-Column Method & Active Scheduling Section -->
+  <section class="section">
+    <div class="reading-container">
+      <h2 class="section-title">Fair Appending &amp; Active Scheduling</h2>
+      <div class="content-prose">
+        <p>
+          <strong>Anchoring today&rsquo;s tabletop without re-running the grid.</strong>
+          People say you have to test policies head-to-head on the same physical scene to compare them fairly—and they are right: in our 3,800-run log, setup-to-setup variation is over half as large as the skill spread across policies themselves. What you do <em>not</em> need is re-running every historical model. Co-running 1–2 fast, pre-calibrated reference policies on today&rsquo;s tabletop anchors how easy or hard that specific setup turned out to be, while tied setups (all pass or all fail) still sharpen task difficulty rather than being discarded.
+        </p>
+        <p>
+          <strong>Half the lab hours to measure a new policy.</strong>
+          Because reactive policies finish an attempt in under a minute while deliberative zero-shot language models can take several minutes, uniform round-robin scheduling wastes hardware hours. PhAIL selects whichever next task and policy subset reduces completion-rate uncertainty fastest <em>per minute of wall-clock lab time</em>—automatically pairing slow entrants with fast ~1-minute anchors.
+        </p>
+      </div>
+
+      <figure class="academic-figure">
+        <img
+          src="assets/fig3_scheduling.png"
+          alt="Wall-clock active scheduling cuts lab time to target accuracy by up to 2x compared with random multi-policy batches."
+          loading="lazy"
+        >
+        <figcaption>
+          <strong>Figure: Wall-clock active scheduling.</strong>
+          Evaluated across a 10,000-run simulation bank calibrated to physical DROID variance: cold-start boards (a), mixed catalog growth (b), and onboarding four new models onto an existing leaderboard (c). Maximizing information gain per minute reaches target precision up to <strong>2&times; faster</strong> than random batches.
+        </figcaption>
+      </figure>
+
+      <h2 class="section-title section-title-sub">Takeaways from 3,800 Physical Trials</h2>
+      <div class="content-prose">
+        <ul class="findings-list">
+          <li>
+            <strong>100 sparse runs place a new entrant:</strong> Three zero-shot frontier LLMs joined in the final wave with just 100 rollouts each (leaving 62% of live tasks untested), yet shared-setup anchoring places them directly onto the global completion scale.
+          </li>
+          <li>
+            <strong>Multi-step tasks break every autonomous paradigm:</strong> Human teleoperators solve <strong>95.6%</strong> of DROID tasks within 4&thinsp;minutes, and top autonomous systems pass &gt;80% of single-step picks—yet every autonomous paradigm drops to <strong>&le;&thinsp;37%</strong> on multi-step tasks (stacking, open-place-close sequences).
+          </li>
+          <li>
+            <strong>Simulators weakly predict hardware rankings (&tau;&nbsp;=&nbsp;0.42–0.50):</strong> Public simulation leaderboard scores correlate only modestly with physical Franka FR3 completion rates, underscoring why real-robot evaluation must be cheap enough to run continuously.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Classic BibTeX Section -->
+  <section class="section" id="bibtex">
+    <div class="reading-container">
+      <div class="bibtex-header">
+        <h2 class="section-title section-title-left">BibTeX</h2>
+        <button type="button" class="copy-btn" id="copy-bibtex-btn">Copy</button>
+      </div>
+      <pre class="bibtex-box"><code id="bibtex-code">@article{arkhangelskiy2026phail,
+  title   = {PhAIL: Real-Robot Policy Benchmarking from First Principles},
+  author  = {Arkhangelskiy, Sergey and Matov, Dmitry and Yakunin, Vladimir and Sobol, Alexander},
+  journal = {arXiv preprint arXiv:2612.16633},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.16633}
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- Classic Centered Academic Footer -->
+  <footer class="academic-footer">
+    <div class="reading-container">
+      <p>
+        Live leaderboard, trial videos, and 3D Rerun trajectory replays at <a href="https://phail.ai" target="_blank" rel="noopener">phail.ai</a> &middot;
+        Paper on <a href="https://arxiv.org/abs/2612.16633" target="_blank" rel="noopener">arXiv:2612.16633</a> &middot;
+        Contact: <a href="mailto:hi@phail.ai">hi@phail.ai</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="assets/matrix_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
